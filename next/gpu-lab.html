@@ -1,0 +1,14 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>BG GPU</title><style>body{margin:0;background:#171d20;color:white;font:14px system-ui}header{position:fixed;top:10px;left:10px;padding:12px;background:#172126df;z-index:2}a{color:#cce9df}</style><script type="importmap">{"imports":{"three/webgpu":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.webgpu.js","three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.webgpu.js"}}</script><header>BG · Laboratorio gráfico · <a href="./index.html">Volver a BG</a><div id="status">Comprobando GPU…</div></header><script type="module">const status=document.querySelector('#status');
+try{
+const T=await import('three/webgpu');
+const renderer=new T.WebGPURenderer({antialias:true});
+renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.25));await renderer.init();document.body.append(renderer.domElement);
+const scene=new T.Scene();scene.background=new T.Color(0xb3c5d0);
+const camera=new T.PerspectiveCamera(42,innerWidth/innerHeight,.1,300);camera.position.set(13,8,19);camera.lookAt(0,2,0);
+const sun=new T.DirectionalLight(0xffefd8,2.4);sun.position.set(-12,18,8);sun.castShadow=true;scene.add(sun,new T.HemisphereLight(0xd3e7ff,0x646448,.7));renderer.shadowMap.enabled=true;
+function mesh(w,h,d,x,y,z,mat){const o=new T.Mesh(new T.BoxGeometry(w,h,d),mat);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;scene.add(o);return o;}
+const brick=new T.MeshStandardMaterial({color:0x907060,roughness:.85});const grass=new T.MeshStandardMaterial({color:0x647a43,roughness:1});const glass=new T.MeshPhysicalMaterial({color:0x516a7b,roughness:.18,metalness:.2});const stone=new T.MeshStandardMaterial({color:0xb2aaa0,roughness:.8});
+const loader=new T.TextureLoader();for(const [m,id] of [[brick,'brick_wall_005'],[grass,'aerial_grass_rock'],[stone,'concrete_wall_007']])loader.load('https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/'+id+'/'+id+'_diff_1k.jpg',t=>{t.colorSpace=T.SRGBColorSpace;m.map=t;m.color.set(0xffffff);m.needsUpdate=true;},undefined,()=>{});
+mesh(60,.12,60,0,-.08,0,grass);mesh(8,3.8,6,0,1.9,0,brick);mesh(8.4,.22,6.4,0,3.9,0,stone);for(let i=-1;i<=1;i++){mesh(1.55,2.05,.08,i*2.35,1.95,3.06,glass);mesh(1.75,.15,.37,i*2.35,.85,3.13,stone);}
+let frames=0,start=performance.now();const backend=renderer.backend?.isWebGPUBackend?'WebGPU':renderer.backend?.isWebGLBackend?'WebGL 2':'backend no identificado';renderer.setAnimationLoop(()=>{renderer.render(scene,camera);frames++;let t=performance.now();if(t-start>1500){status.textContent=backend+' · '+Math.round(frames*1000/(t-start))+' FPS · escena de prueba';frames=0;start=t;}});
+}catch(e){status.textContent='Prueba no disponible: '+e.message;console.error(e);}</script></html>
